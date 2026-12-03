@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "Ip9QRcx4l2ZY6nJsWxgHIYLkFrX2";
+    }
+
+    function itemIsPublished(itemId) {
+      return firestore.exists(
+          /databases/(default)/documents/portfolioItems/$(itemId)
+        )
+        && firestore.get(
+          /databases/(default)/documents/portfolioItems/$(itemId)
+        ).data.published == true;
+    }
+
+    match /portfolio/{itemId}/{fileName} {
+      allow read: if isAdmin() || itemIsPublished(itemId);
+      allow write: if isAdmin()
+        && (
+          request.resource == null
+          || (
+            request.resource.size < 10 * 1024 * 1024
+            && request.resource.contentType.matches(
+              "image/(jpeg|png|webp)|application/pdf"
+            )
+          )
+        );
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
