@@ -2,41 +2,41 @@
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  color: #1d2924;
-  background: #f4f7f4;
+  color: #292747;
+  background: #fff8f1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
   color-scheme: light;
-  --page: #f4f7f4;
-  --surface: rgba(255, 255, 255, 0.82);
-  --ink: #1d2924;
-  --muted: #68756e;
-  --line: rgba(31, 57, 44, 0.13);
-  --accent: #4e8068;
-  --accent-strong: #285d46;
-  --accent-soft: #e4eee7;
-  --glow: rgba(137, 183, 153, 0.25);
+  --page: #fff8f1;
+  --surface: rgba(255, 249, 244, 0.86);
+  --ink: #292747;
+  --muted: #302d45;
+  --line: rgba(47, 43, 82, 0.15);
+  --accent: #7968ad;
+  --accent-strong: #594783;
+  --accent-soft: #eee7f6;
+  --glow: rgba(228, 155, 181, 0.25);
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --page-width: 1180px;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #edf3ee;
-  background: #121916;
+  color: #fff5f1;
+  background: #17182f;
 
-  --page: #121916;
-  --surface: rgba(255, 255, 255, 0.045);
-  --ink: #edf3ee;
-  --muted: #a5b2aa;
-  --line: rgba(231, 242, 234, 0.14);
-  --accent: #91c2a4;
-  --accent-strong: #b4d7bf;
-  --accent-soft: #20372a;
-  --glow: rgba(99, 157, 118, 0.19);
+  --page: #17182f;
+  --surface: rgba(27, 29, 59, 0.82);
+  --ink: #fff5f1;
+  --muted: #d3c9e7;
+  --line: rgba(238, 224, 255, 0.18);
+  --accent: #c1a8f3;
+  --accent-strong: #ffc09d;
+  --accent-soft: #34304f;
+  --glow: rgba(184, 136, 230, 0.2);
 }
 
 @keyframes ambient-drift {
@@ -68,6 +68,67 @@
   }
 }
 
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes float-background {
+  0%,
+  100% {
+    background-position: center, center;
+  }
+  50% {
+    background-position: center, center calc(50% - 15px);
+  }
+}
+
+@keyframes background-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-2.5%, 1.5%, 0) scale(1.12);
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -79,6 +140,8 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   margin: 0;
   background: var(--page);
@@ -86,6 +149,22 @@ body {
   transition:
     background-color 240ms ease,
     color 240ms ease;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: -4%;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--page) 74%, transparent),
+      color-mix(in srgb, var(--page) 60%, transparent)
+    ),
+    url("/images/hero-botanical.png") center / cover no-repeat;
+  content: "";
+  pointer-events: none;
+  animation: background-drift 18s ease-in-out infinite;
 }
 
 body,
@@ -120,8 +199,7 @@ button {
   isolation: isolate;
   background:
     radial-gradient(ellipse at 87% 14%, color-mix(in srgb, var(--glow) 72%, transparent), transparent 34rem),
-    radial-gradient(ellipse at 6% 76%, color-mix(in srgb, var(--accent-soft) 46%, transparent), transparent 30rem),
-    var(--page);
+    radial-gradient(ellipse at 6% 76%, color-mix(in srgb, var(--accent-soft) 46%, transparent), transparent 30rem);
 }
 
 .skip-link {
@@ -258,9 +336,11 @@ button {
   height: 3.125rem;
   flex: 0 0 auto;
   overflow: hidden;
-  border: 1px solid rgba(31, 57, 44, 0.13);
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #e4eee7;
+  background: var(--accent-soft);
+  cursor: zoom-in;
   transition: transform 180ms ease;
 }
 
@@ -355,6 +435,7 @@ button {
 
 .hero {
   position: relative;
+  isolation: isolate;
   display: grid;
   width: 100%;
   min-height: calc(100svh - 4.7rem);
@@ -365,7 +446,8 @@ button {
   margin-inline: 0;
   gap: clamp(2rem, 5vw, 5rem);
   padding: 3.5rem max(4rem, calc((100% - var(--page-width)) / 2)) 3.5rem;
-  background: var(--page);
+  background: transparent;
+  overflow: hidden;
 }
 
 .hero-copy {
@@ -382,8 +464,8 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  width: min(100%, 390px);
-  height: min(64svh, 560px);
+  width: min(100%, 360px);
+  height: min(56svh, 460px);
   justify-self: end;
   place-items: end center;
   margin: 0;
@@ -391,17 +473,41 @@ button {
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   background: var(--accent-soft);
-  box-shadow: 0 1.5rem 4rem rgba(20, 43, 31, 0.12);
-  pointer-events: none;
+  box-shadow: 0 1.5rem 4rem rgba(20, 32, 63, 0.16);
+}
+
+.floating {
+  animation: float 6s ease-in-out infinite;
 }
 
 .hero-portrait img {
   display: block;
-  width: auto;
+  width: 100%;
   height: 100%;
-  max-width: 112%;
-  object-fit: contain;
-  object-position: center bottom;
+  max-width: none;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center top;
+  filter: drop-shadow(0 1.1rem 1.4rem rgba(25, 20, 45, 0.24));
+  pointer-events: none;
+}
+
+.portrait-preview-trigger {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.portrait-preview-trigger:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: -5px;
 }
 
 .eyebrow {
@@ -702,6 +808,106 @@ h2 {
   text-underline-offset: 0.2em;
 }
 
+.quick-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition: transform 180ms ease;
+}
+
+.quick-view-button:hover {
+  transform: translateY(-2px);
+}
+
+.portfolio-dialog {
+  width: min(42rem, calc(100% - 2rem));
+  max-height: min(82vh, 52rem);
+  overflow: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 1.5rem 5rem rgba(18, 19, 38, 0.28);
+}
+
+.portfolio-dialog[open] {
+  animation: dialog-pop 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.portfolio-dialog::backdrop {
+  background: rgba(24, 21, 43, 0.48);
+  backdrop-filter: blur(7px);
+  animation: dialog-backdrop 180ms ease-out both;
+}
+
+.portfolio-dialog-content {
+  position: relative;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  display: grid;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 1.4rem;
+  line-height: 1;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+
+.dialog-close:hover {
+  transform: rotate(90deg);
+  border-color: var(--accent);
+}
+
+.dialog-image {
+  display: block;
+  width: 100%;
+  max-height: 17rem;
+  margin-bottom: 1.5rem;
+  border-radius: 0.9rem;
+  background: var(--accent-soft);
+  object-fit: contain;
+}
+
+.portfolio-dialog h2 {
+  max-width: 90%;
+  margin-bottom: 1rem;
+  font-size: clamp(1.8rem, 5vw, 2.7rem);
+}
+
+.dialog-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.dialog-link {
+  margin-top: 1.5rem;
+}
+
 .education-card,
 .skills-panel {
   overflow: hidden;
@@ -832,9 +1038,7 @@ h2 {
 .admin-shell {
   min-height: 100vh;
   padding-bottom: 2rem;
-  background:
-    radial-gradient(ellipse at 88% 8%, var(--glow), transparent 34rem),
-    var(--page);
+  background: radial-gradient(ellipse at 88% 8%, var(--glow), transparent 34rem);
 }
 
 .admin-topbar {
@@ -1374,7 +1578,7 @@ h2 {
 
   .hero {
     min-height: calc(100svh - 4.7rem);
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 0.72fr);
     grid-template-rows: minmax(0, 1fr);
     padding: 2.75rem 1.75rem 1.5rem;
   }
@@ -1384,7 +1588,8 @@ h2 {
   }
 
   .hero-portrait {
-    display: none;
+    width: min(100%, 320px);
+    height: min(56svh, 440px);
   }
 
   .hero h1 {
@@ -1606,5 +1811,110 @@ h2 {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+
+/* =============================================
+   POLISHED, MINIMAL ANIMATION ENHANCEMENTS
+   Added while preserving the existing layout.
+============================================= */
+
+/* Stagger the hero content gently. */
+.hero-copy > .eyebrow {
+  animation: rise-in 700ms ease 100ms both;
+}
+
+.hero-copy > h1 {
+  animation: rise-in 800ms ease 220ms both;
+}
+
+.hero-copy > .hero-tagline {
+  animation: rise-in 800ms ease 340ms both;
+}
+
+.hero-copy > .hero-description {
+  animation: rise-in 800ms ease 460ms both;
+}
+
+.hero-copy > .hero-focus {
+  animation: rise-in 800ms ease 540ms both;
+}
+
+.hero-copy > .hero-actions {
+  animation: rise-in 800ms ease 620ms both;
+}
+
+.hero-copy > .hero-contact-links {
+  animation: rise-in 800ms ease 720ms both;
+}
+
+/* Subtle navigation underline on larger screens. */
+.primary-navigation > a {
+  position: relative;
+}
+
+.primary-navigation > a:not(.nav-home)::after {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.25rem;
+  left: 0.6rem;
+  height: 1px;
+  background: var(--accent);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 250ms ease;
+}
+
+.primary-navigation > a:not(.nav-home):hover::after,
+.primary-navigation > a:not(.nav-home):focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Refined button press feedback. */
+.button {
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    background-color 250ms ease;
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+/* Gentle lift for static content panels. */
+.education-card,
+.skills-panel {
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .education-card:hover,
+  .skills-panel:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 1rem 2.2rem rgba(22, 43, 30, 0.07);
+  }
+}
+
+/* Avoid hover movement on touch devices and respect motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > .eyebrow,
+  .hero-copy > h1,
+  .hero-copy > .hero-tagline,
+  .hero-copy > .hero-description,
+  .hero-copy > .hero-focus,
+  .hero-copy > .hero-actions,
+  .hero-copy > .hero-contact-links {
+    animation: none !important;
+  }
+
+  .primary-navigation > a::after {
+    transition: none !important;
   }
 }

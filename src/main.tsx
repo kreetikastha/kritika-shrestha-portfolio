@@ -1,6 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
-import "./styles.css";
+import "./styles-animated.css";
 
 const isAdminRoute = window.location.pathname.replace(/\/+$/, "") === "/admin";
 const isTermsRoute = window.location.pathname.replace(/\/+$/, "") === "/terms";

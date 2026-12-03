@@ -4,6 +4,17 @@ import type { PortfolioItem, PortfolioItemType } from "./portfolio";
 
 type Theme = "light" | "dark";
 
+type PopupDetails = {
+  eyebrow: string;
+  title: string;
+  summary?: string;
+  meta?: string;
+  technologies?: string[];
+  link?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+};
+
 const portfolioSections: { type: PortfolioItemType; title: string }[] = [
   { type: "project", title: "Projects" },
   { type: "case-study", title: "Case Studies" },
@@ -79,7 +90,84 @@ function getInitialTheme(): Theme {
     : "light";
 }
 
-function PublishedPortfolio() {
+function DetailsPopup({
+  details,
+  onClose,
+}: {
+  details: PopupDetails | null;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (details && !dialog.open) {
+      dialog.showModal();
+    } else if (!details && dialog.open) {
+      dialog.close();
+    }
+  }, [details]);
+
+  return (
+    <dialog
+      className="portfolio-dialog"
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {details && (
+        <div className="portfolio-dialog-content">
+          <button
+            className="dialog-close"
+            type="button"
+            aria-label="Close popup"
+            onClick={onClose}
+          >
+            ×
+          </button>
+          {details.imageSrc && (
+            <img
+              className="dialog-image"
+              src={details.imageSrc}
+              alt={details.imageAlt ?? ""}
+            />
+          )}
+          <p className="card-kicker">{details.eyebrow}</p>
+          <h2>{details.title}</h2>
+          {details.summary && <p className="dialog-summary">{details.summary}</p>}
+          {details.meta && <p className="published-meta">{details.meta}</p>}
+          {details.technologies && details.technologies.length > 0 && (
+            <ul className="skill-list" aria-label="Related skills and technologies">
+              {details.technologies.map((technology) => (
+                <li key={technology}>{technology}</li>
+              ))}
+            </ul>
+          )}
+          {details.link && (
+            <a
+              className="button button-primary dialog-link"
+              href={details.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open link <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+function PublishedPortfolio({
+  onOpen,
+}: {
+  onOpen: (details: PopupDetails) => void;
+}) {
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -167,6 +255,24 @@ function PublishedPortfolio() {
                         ))}
                       </ul>
                     )}
+                    <button
+                      className="quick-view-button"
+                      type="button"
+                      onClick={() =>
+                        onOpen({
+                          eyebrow: item.type.replaceAll("-", " "),
+                          title: item.title,
+                          summary: item.summary,
+                          meta: [item.organization, item.date]
+                            .filter(Boolean)
+                            .join(" · "),
+                          technologies: item.technologies,
+                          link: item.link,
+                        })
+                      }
+                    >
+                      Quick view <span aria-hidden="true">↗</span>
+                    </button>
                     {item.link && (
                       <a
                         className="published-link"
@@ -191,6 +297,7 @@ function PublishedPortfolio() {
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [popupDetails, setPopupDetails] = useState<PopupDetails | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -220,12 +327,18 @@ function App() {
 
         <header className="site-header">
           <div className="wordmark">
-            <a
+            <button
               className="wordmark-avatar-link"
-              href="/kritika-portrait.png"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="View a larger portrait of Kritika Shrestha"
+              type="button"
+              aria-label="Open portrait preview"
+              onClick={() =>
+                setPopupDetails({
+                  eyebrow: "A little about me",
+                  title: "Kritika Shrestha",
+                  imageSrc: "/kritika-portrait.png",
+                  imageAlt: "Portrait of Kritika Shrestha",
+                })
+              }
             >
               <img
                 className="wordmark-avatar"
@@ -234,7 +347,7 @@ function App() {
                 width="50"
                 height="64"
               />
-            </a>
+            </button>
             <a href="#top" onClick={closeMenu}>
               Kritika Shrestha
             </a>
@@ -357,12 +470,25 @@ function App() {
                 </a>
               </nav>
             </div>
-            <figure className="hero-portrait">
+            <figure className="hero-portrait floating">
               <img
                 src="/kritika-hero.png"
                 alt="Kritika Shrestha in traditional attire"
                 width="862"
                 height="2309"
+              />
+              <button
+                className="portrait-preview-trigger"
+                type="button"
+                aria-label="Open portrait preview"
+                onClick={() =>
+                  setPopupDetails({
+                    eyebrow: "A little about me",
+                    title: "Kritika Shrestha",
+                    imageSrc: "/kritika-hero.png",
+                    imageAlt: "Kritika Shrestha in traditional attire",
+                  })
+                }
               />
             </figure>
           </section>
@@ -391,10 +517,24 @@ function App() {
                 I’m continuing to grow my skills through study and personal
                 exploration.
               </p>
+              <button
+                className="quick-view-button"
+                type="button"
+                onClick={() =>
+                  setPopupDetails({
+                    eyebrow: "A little about me",
+                    title: "A foundation in IT. Room to explore.",
+                    summary:
+                      "I’m pursuing a Bachelor of Engineering in Information Technology at Nepal College of Information Technology. My interests include mobile and frontend development, cloud technologies, and using technology to help people.\n\nI’m continuing to grow my skills through study and personal exploration.",
+                  })
+                }
+              >
+                Quick view <span aria-hidden="true">↗</span>
+              </button>
             </div>
           </section>
 
-          <PublishedPortfolio />
+          <PublishedPortfolio onOpen={setPopupDetails} />
 
           <Reveal id="journey" className="journey-section section-wrap">
             <div className="section-intro">
@@ -419,6 +559,21 @@ function App() {
                   <h3>Bachelor of Engineering in Information Technology</h3>
                   <p>Nepal College of Information Technology (NCIT)</p>
                   <span className="education-tag">BEIT</span>
+                  <button
+                    className="quick-view-button"
+                    type="button"
+                    onClick={() =>
+                      setPopupDetails({
+                        eyebrow: "Education · In progress",
+                        title: "Bachelor of Engineering in Information Technology",
+                        summary:
+                          "I’m pursuing a Bachelor of Engineering in Information Technology at Nepal College of Information Technology (NCIT).",
+                        meta: "Nepal College of Information Technology (NCIT)",
+                      })
+                    }
+                  >
+                    Quick view <span aria-hidden="true">↗</span>
+                  </button>
                 </div>
               </article>
               <aside className="skills-panel" aria-labelledby="skills-title">
@@ -430,6 +585,26 @@ function App() {
                   <li>Firebase</li>
                   <li>Frontend development</li>
                 </ul>
+                <button
+                  className="quick-view-button"
+                  type="button"
+                  onClick={() =>
+                    setPopupDetails({
+                      eyebrow: "Tools & technologies",
+                      title: "What I’m working with",
+                      summary:
+                        "Tools and technologies I’m currently exploring and using as I build my skills.",
+                      technologies: [
+                        "Flutter",
+                        "Android Studio",
+                        "Firebase",
+                        "Frontend development",
+                      ],
+                    })
+                  }
+                >
+                  Quick view <span aria-hidden="true">↗</span>
+                </button>
               </aside>
             </div>
           </Reveal>
@@ -447,6 +622,10 @@ function App() {
             kritikashrestha9861@gmail.com
           </a>
         </footer>
+        <DetailsPopup
+          details={popupDetails}
+          onClose={() => setPopupDetails(null)}
+        />
       </div>
     </>
   );
